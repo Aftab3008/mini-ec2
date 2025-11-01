@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -10,12 +9,16 @@ datasource db {
 
 model Machine {
   id        String        @id @default(uuid())
+  osName    String
   image     String
+  storageGb Int
   ramMb     Int
   status    MachineStatus
   hostIp    String?
   hostPort  Int?
   createdAt DateTime      @default(now())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
 }
 
 enum MachineStatus {
@@ -23,4 +26,14 @@ enum MachineStatus {
   PROVISIONING
   RUNNING
   ERROR
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  password  String
+  machines  Machine[]
 }
